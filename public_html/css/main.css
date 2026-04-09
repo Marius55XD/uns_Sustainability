@@ -1,0 +1,269 @@
+/* Main Table Styling */
+.sustain-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 30px auto;
+  font-family: "Poppins", sans-serif;
+  font-size: 15px;
+  background-color: #fdfdfd;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  /*Table Header*/
+  /*Table body*/
+  /* Table Action Buttons */ }
+  .sustain-table thead {
+    background: linear-gradient(90deg, #2e8b57, #3cb371);
+    color: #fff;
+    text-align: left; }
+    .sustain-table thead th {
+      padding: 14px 18px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      border-bottom: 3px solid #2e8b57; }
+  .sustain-table tbody tr {
+    transition: background 0.25s ease-in-out, transform 0.15s ease;
+    cursor: pointer; }
+    .sustain-table tbody tr:nth-child(even) {
+      background-color: #f9fafb; }
+    .sustain-table tbody tr:hover {
+      background-color: #e9f7ef;
+      transform: scale(1.01); }
+    .sustain-table tbody tr:active {
+      transform: scale(0.99); }
+    .sustain-table tbody tr td {
+      padding: 12px 18px;
+      vertical-align: top;
+      border-bottom: 1px solid #ddd;
+      color: #333; }
+      .sustain-table tbody tr td:first-child {
+        font-weight: 600;
+        color: #2e8b57; }
+      .sustain-table tbody tr td:nth-child(5) {
+        color: #555;
+        font-style: italic; }
+  .sustain-table button {
+    background: #3cb371;
+    color: #fff;
+    border: none;
+    margin: 6px;
+    cursor: pointer;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+    font-size: 16px;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: all 0.25s ease; }
+    .sustain-table button:hover {
+      background: #2e8b57;
+      transform: scale(1.05); }
+    .sustain-table button.cancel {
+      background: #e74c3c !important; }
+      .sustain-table button.cancel:hover {
+        background: darkred !important;
+        transform: scale(1.05); }
+
+/* Responsive Table */
+@media (max-width: 768px) {
+  .sustain-table {
+    font-size: 14px; }
+    .sustain-table thead {
+      display: none; }
+    .sustain-table tbody tr {
+      display: block;
+      background: #fff;
+      margin: 10px 0;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      padding: 10px; }
+      .sustain-table tbody tr td {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 12px;
+        border: none;
+        border-bottom: 1px solid #eee; }
+        .sustain-table tbody tr td:before {
+          content: attr(data-label);
+          font-weight: 600;
+          color: #2e8b57; } }
+/* Mobile card-style table (<600px) */
+@media (max-width: 600px) {
+  .sustain-table {
+    font-size: 13px;
+    /*Table Header*/ }
+    .sustain-table thead {
+      display: none;
+      /* Hide headers */ }
+    .sustain-table tbody tr {
+      display: block;
+      background: #fff;
+      margin: 12px 0;
+      border-radius: 12px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+      padding: 12px; }
+      .sustain-table tbody tr td {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 10px;
+        border: none;
+        border-bottom: 1px solid #eee;
+        font-size: 13px; }
+        .sustain-table tbody tr td:before {
+          content: attr(data-label);
+          /*data-label for field name */
+          font-weight: 600;
+          color: #2e8b57;
+          flex: 1; }
+        .sustain-table tbody tr td span {
+          flex: 1;
+          text-align: right;
+          color: #333; }
+        .sustain-table tbody tr td:last-child {
+          border-bottom: none; }
+
+  button {
+    padding: 8px 14px;
+    font-size: 14px;
+    margin: 5px 0; } }
+/* Page and Buttons */
+body {
+  font-family: "Poppins", sans-serif;
+  background-color: #f4f8f5;
+  margin: 0;
+  padding: 0; }
+
+h1 {
+  text-align: center;
+  background: linear-gradient(90deg, #2e8b57, #3cb371);
+  color: white;
+  padding: 15px 0;
+  margin: 0; }
+
+.add-btn {
+  background: #3cb371;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  margin: 15px 0;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+  transition: 0.2s; }
+  .add-btn:hover {
+    background: #2e8b57; }
+
+/* Image Styling */
+.img {
+  background: #aaa;
+  margin-left: 8px; }
+
+/* Modal Styling */
+.modal, .modalExample {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000; }
+
+.modal {
+  background-color: rgba(0, 0, 0, 0.9);
+  overflow: hidden; }
+
+.modalExample {
+  background-color: black;
+  overflow: auto;
+  padding: 10px; }
+
+.modal-content {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+  padding: 25px 30px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  /*Preview uploaded images*/ }
+  .modal-content p {
+    font-size: 16px;
+    margin-bottom: 20px;
+    color: #2e8b57; }
+  .modal-content label {
+    display: block;
+    font-weight: bold;
+    margin: 12px 0 5px 0;
+    color: #333; }
+  .modal-content select, .modal-content input[type="text"], .modal-content textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    margin-bottom: 8px; }
+  .modal-content select[multiple] {
+    height: 80px; }
+  .modal-content .image-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px; }
+    .modal-content .image-preview img {
+      width: 70px;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #ddd; }
+  .modal-content button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 15px; }
+    .modal-content button.confirm-btn {
+      background-color: #27ae60;
+      color: white;
+      margin-right: 10px; }
+      .modal-content button.confirm-btn:hover {
+        background: #2e8b57; }
+    .modal-content button.cancel-btn {
+      background-color: red;
+      color: white; }
+      .modal-content button.cancel-btn:hover {
+        background: darkred;
+        color: white; }
+    .modal-content button:hover {
+      opacity: 0.9; }
+  .modal-content img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    margin: 5px; }
+
+/*Input/Select Styling*/
+input {
+  padding: 6px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  margin: 5px; }
+
+select {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  background-color: #fff;
+  cursor: pointer;
+  margin-right: 5px; }
+
+/*# sourceMappingURL=main.css.map */

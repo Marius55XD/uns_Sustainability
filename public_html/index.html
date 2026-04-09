@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <title>UN's Sustainability Manager</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <script src="https://unpkg.com/react@16/umd/react.development.js" crossorigin></script>  <!-- Note: when deploying, replace "development.js" with "production.min.js". -->
+        <script src="https://unpkg.com/react-dom@16/umd/react-dom.development.js" crossorigin></script>
+        <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+        <script src="https://unpkg.com/prop-types@15.6/prop-types.js"></script>
+        <link href="css/main.css" rel="stylesheet" type="text/css"/>
+     <script type="text/babel">
+            "use strict" 
+            class SustainTable extends React.Component {
+                constructor(props)
+                {
+                super(props)
+                this.state = {
+                targets: [],
+                availableTags: [],
+                searchTerm:"",
+                filterFavourite:"",
+                filterRating:"",
+                filterTag:"",
+                showConfirmModal:false,
+                targetToDelete:null,
+                exampleToDelete: null,
+                showExampleModal:false,
+                selectedExample:null,
+                showAddModal: false,
+                newExample:{
+                    targetNumber: "",
+                    title: "",
+                    description: "",
+                    tags: "",
+                    favourite: "No",
+                    rating: 1,
+                    images: []
+                },
+                sortCol:"number",
+                sortDir: 1
+                
+                
+    }
+  }
+
+        componentDidMount()
+        {
+           fetch("json/sustainability_Goals.json")
+           .then(response => response.json())
+           .then(jsonData => {
+           
+           //adding favourite and rating for each 
+           let data = jsonData.goal.targets.map((target) => ({
+                       ...target,
+                       favourite:Math.random()< 0.5? "Yes":"No",
+                       rating:Math.floor(Math.random()*5)+1
+           }))
+           
+           let tagSet = new Set()
+           data.forEach((t) => {
+               t.examples.forEach((ex) => {
+                   ex.tags.forEach((tag) => tagSet.add(tag.trim().toLowerCase()))
+               })
+           })
+           
+           this.setState ({targets: data, availableTags: Array.from(tagSet)})
+           })
+
+        }
+        
+        //Sort Handler
+        onClickHandler = (e) => {
+            let col = e.target.id
+            let dir = this.state.sortCol === col? -this.state.sortDir : 1
+            
+            let sortedTargets = [...this.state.targets]
+            
+            if(["number", "description", "favourite", "rating"].includes(col))
+            {
+                sortedTargets.sort((a,b) => {
+                    if(a[col] < b[col]) return -dir
+                    if(a[col] > b[col]) return dir
+                    return 0
+                })
+            }
+            else if(["title", "exampleDescription", "tags"].includes(col))
+            {
+                sortedTargets = sortedTargets.map(target => {
+                    let examples = [...target.examples]
+                    examples.sort((a,b) => {
+                       let aVal = col === "tags" ? a.tags.join(", ") : col === "exampleDescription" ? a.description : a[col]
+                       let bVal = col === "tags" ? b.tags.join(", ") : col === "exampleDescription" ? b.description : b[col]
+                       if (aVal < bVal) return -dir
+                       if (aVal > bVal) return dir
+                       return 0  
+                    })
+                    return {...target,examples}
+                })
+            }
+            this.setState({targets: sortedTargets, sortCol:col, sortDir: dir})
+        }
+        
+        confirmDelete = (targetNumber, exampleTitle) => {
+            this.setState({
+                showConfirmModal:true,
+                targetToDelete: targetNumber,
+                exampleToDelete: exampleTitle
+            })
+        }
+        
+        handleInputChange = (e) => {
+            let {name, value} = e.target
+            this.setState((state) => ({
+                newExample:{...state.newExample, [name]: value},
+            }))
+        }
+        
+        handleImageUpload = (e) => {
+            let files = Array.from(e.target.files)
+            let imageUrls = files.map((file) => URL.createObjectURL(file))
+            this.setState((state) => ({
+                newExample: {
+                            ...state.newExample,
+                            images: [...state.newExample.images, ...imageUrls],
+                },
+            }))
+        }
+        
+        handleSort = (col) => {
+            let dir = this.state.sortCOl === col? -this.state.sortDir: 1
+            this.setState({sortCol: col, sortDir: dir})
+        }
+        
+        handleAddExample = () => {
+            let {targets, newExample} = this.state
+            let{
+                targetNumber,
+                title,
+                description,
+                tags,
+                favourite,
+                rating,
+                images 
+            } = newExample
+            
+            if(!targetNumber || !title || !description)
+            {
+                alert("Please fill in all required fields")
+                return
+            }
+            
+            let newEx = {
+                title,
+                description,
+                tags,
+                images
+            }
+            
+            let updatedTargets = targets.map((target) => {
+                if(target.number.toString() === targetNumber)
+                {
+                    return{
+                                ...target,examples: [
+                                            ...target.examples,
+                                            newEx
+                                ],
+                                favourite,
+                                rating: parseInt(rating)
+                    }
+                }
+                return target
+            })
+            
+            this.setState({
+                targets:updatedTargets,
+                showAddModal: false,
+                newExample:{
+                    targetNumber: "",
+                    title: "",
+                    description: "",
+                    tags: "",
+                    favourite: "No",
+                    rating: 1,
+                    images: []
+                }        
+            })
+            
+            
+        }
+       
+       
+      handleDelete = () =>{ 
+          let {targetToDelete, exampleToDelete, targets} = this.state
+              let updatedTargets = targets.map((target) => {
+                  if(target.number === targetToDelete){
+                      return {
+                                  ...target, examples: target.examples.filter((ex) => ex.title !== exampleToDelete
+                      ),
+                  }
+              }
+                  return target 
+          })
+          
+          this.setState({
+              targets:updatedTargets,
+              showConfirmModal: false,
+              targetToDelete:null,
+              exampleToDelete: null,
+              
+              
+          })      
+      }
+      
+         cancelDelete = () => {
+            this.setState({
+                showConfirmModal:false,
+                targetToDelete:null,
+                exampleToDelete: null
+              })
+          }
+          
+          //Show modal with exxample details
+          openExampleModal = (example,target) => {
+              this.setState({
+                  selectedExample: {...example,target},
+                  showExampleModal:true
+              })
+          }
+          
+          closeExampleModal = () => {
+              this.setState({showExampleModal: false, selectedExample:null})
+          }
+      
+      //Search
+      handleSearch = (e) => {
+          this.setState({searchTerm: e.target.value.toLowerCase()})
+      }
+      //filter Favourite
+      handleFavFilter = e => {
+          this.setState({filterFavourite: e.target.value})
+      }
+      //filter Rating
+      handleRatingFilter = e => {
+          this.setState({filterRating: e.target.value})
+      }
+      
+      //filter tags
+      handleTagFilter = e => {
+          this.setState({filterTag: e.target.value.toLowerCase()})
+      }
+      
+      
+  
+      render() {
+          const {
+              targets,
+              searchTerm,
+              filterFavourite,
+              filterRating,
+              filterTag,
+              showConfirmModal,
+              showExampleModal,
+              selectedExample,
+              showAddModal,
+              newExample,
+              sortCol,
+              sortDir
+                } = this.state
+       
+            //Filter targets first
+              let filteredTargets = targets.filter((target) => {
+              let matchesFav = filterFavourite ? target.favourite === filterFavourite: true
+              let matchesRating = filterRating ? target.rating === parseInt(filterRating): true
+              let matchesSearch = target.number.toString().includes(searchTerm) ||
+                                     target.description.toLowerCase().includes(searchTerm) ||
+                                     target.examples.some(example =>
+                                      example.title.toLowerCase().includes(searchTerm) ||
+                                      example.description.toLowerCase().includes(searchTerm) ||
+                                      example.tags.join(", ").toLowerCase().includes(searchTerm)
+                                  )
+              return matchesFav && matchesRating && matchesSearch
+            })
+            .map((target) => {
+              // Filter examples inside each target
+              let filteredExamples = target.examples.filter((example) => {
+                let matchesSearch = example.title.toLowerCase().includes(searchTerm) ||
+                                          example.description.toLowerCase().includes(searchTerm) ||
+                                          target.number.toString().includes(searchTerm) ||
+                                          target.description.toLowerCase().includes(searchTerm)
+                let matchesTag = filterTag ? example.tags.join(", ").toLowerCase().includes(filterTag): true
+                return matchesSearch && matchesTag
+              })
+              return { ...target, examples: filteredExamples }
+            })
+            // Remove targets with no matching examples
+            .filter((target) => target.examples.length > 0)
+    
+          
+          
+    return (
+      <div>
+         <h2>Search</h2>
+         <input type ="text" placeholder="Search" value = {this.state.searchTerm} onChange={this.handleSearch}/>
+         
+         <h2>Filter</h2>
+         <select onChange={this.handleFavFilter}>
+             <option value="">All Favourites</option>
+             <option value="Yes">Yes</option>
+             <option value="No">No</option>
+         </select>
+         
+         
+         <select onChange={this.handleRatingFilter}>
+             <option value="">All Ratings</option>
+             {[1,2,3,4,5].map((r) => (
+                     <option key={r} value={r}>
+             {r}
+             </option>
+             ))}
+         </select>
+         
+          <input type ="text" placeholder="Filter by Tag" onChange={this.handleTagFilter}/>
+         
+            <button className="add-btn" onClick={() => this.setState({showAddModal: true})}> + Add Example</button>
+         
+         
+         
+        <table className="sustain-table">
+          <thead>
+            <tr>
+              <th id="number" onClick={this.onClickHandler}>Target Number {sortCol === "number" ? (sortDir === 1 ? "▲" : "▼") : ""}</th>
+              <th id="description" onClick={this.onClickHandler}>Target Description {sortCol === "description" ? (sortDir === 1 ? "▲" : "▼") : ""}</th>
+              <th id="title" onClick={this.onClickHandler}>Example Title {sortCol === "title" ? (sortDir === 1 ? "▲" : "▼") : ""}</th>
+              <th id="exampleDescription" onClick={this.onClickHandler}>Example Description {sortCol === "exampleDescription" ? (sortDir === 1 ? "▲" : "▼") : ""}</th>
+              <th id="tags" onClick={this.onClickHandler}>Tags {sortCol === "tags" ? (sortDir === 1 ? "▲" : "▼") : ""}</th>
+              <th id="favourite" onClick={this.onClickHandler}>Favourite {sortCol === "favourite" ? (sortDir === 1 ? "▲" : "▼") : ""}</th>
+              <th id="rating" onClick={this.onClickHandler}>Rating {sortCol === "rating" ? (sortDir === 1 ? "▲" : "▼") : ""}</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+          {/* stopPropagation()  prevent unnecessary event handlers from being triggered*/}
+             {filteredTargets.map((target, targetIndex) =>
+                    target.examples.map((example, exampleIndex) => (
+                      <tr key={`${targetIndex}-${exampleIndex}`}
+                        onClick={(e) => {e.stopPropagation();
+                            this.openExampleModal(example,target)}}>
+                        <td>{target.number}</td>
+                        <td>{target.description}</td>
+                        <td>{example.title}</td>
+                        <td>{example.description}</td>
+                        <td>{example.tags.join(", ")}</td>
+                        <td>{target.favourite}</td>
+                        <td>{target.rating}</td>
+                        <td>
+                              <button onClick={(e) => {e.stopPropagation(); this.confirmDelete(target.number, example.title)}}>Delete</button>                         
+                          </td>
+                          
+
+                  
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+        {/*Delete Confirm Modal*/}
+        {showConfirmModal && (
+        <div className = "modal">
+        <div className = "modal-content">
+        <p>Are you sure want to delete this example?</p>
+        <button onClick={this.handleDelete}>Confirm Delete</button>
+        <button className="cancel" onClick={this.cancelDelete}>Cancel</button>        
+        </div>
+        </div>
+        )}
+        
+        
+        {/*Example Detail Modal*/}
+        {showExampleModal && selectedExample && (
+        <div className = "modal" onClick={this.closeExampleModal}>
+        <div className = "modal-content"
+        onClick={(e) => e.stopPropagation()}>
+            <h2>{selectedExample.title}</h2>
+                    <p><strong>Target:</strong> {selectedExample.target.number} -{" "} {selectedExample.target.description}</p>
+                    <p><strong>Description:</strong>{selectedExample.description}</p>
+                    <p><strong>Tags:</strong>{" "}{selectedExample.tags.join(", ")}</p>
+                    <p><strong>Favourite:</strong>{" "}{selectedExample.target.favourite}</p>
+                    <p><strong>Rating:</strong>{selectedExample.target.rating}</p>
+                            {selectedExample.images && selectedExample.images.map((img,i) => (
+                                    <img key={i} src={img} alt="Example" /> 
+                                    ))}
+                            <br />
+                                    <button onClick={this.closeExampleModal}>Close</button>
+                </div>
+        </div>
+        )}
+        {/*Add Example Modal*/}
+        {showAddModal && (
+                <div className = "modalAdd">
+                    <div className = "modal-content">
+                        <h3>Add New Example</h3>
+                        
+                        <select name="targetNumber" value={newExample.targetNumber} onChange={this.handleInputChange}>
+                                <option value ="">Select Target</option>
+                                {targets.map((t) => (
+                                        <option key={t.number} value={t.number}>
+                                          {t.number} - {t.description.substring(0,25)}... </option>
+                                                  ))}
+                        </select>
+                                
+                                <input
+                                    type="text"
+                                    name="title"
+                                    placeholder = "Exmple Title"
+                                    value={newExample.title}
+                                    onChange={this.handleInputChange}
+                                />
+                                        <textarea
+                                            name = "description"
+                                            placeholder = "Example Description"
+                                            value = {newExample.description}
+                                            onChange = {this.handleInputChange}
+                                        ></textarea>
+                                                
+                                        <label>Tags:</label>
+                                            <select
+                                                name="tags"
+                                                multiple
+                                                value={newExample.tags}
+                                                onChange={(e) => {
+                                                    let selected = Array.from(e.target.selectedOptions, option => option.value)
+                                                    this.setState((state) => ({
+                                                        newExample: {...state.newExample, tags: selected}
+                                                    }))
+                                                }}
+                                            >
+                                                    {this.state.availableTags.map((tag, i) => (
+                                                            <option key={i} value={tag}>{tag}</option>
+                                                            ))}
+                                            
+                                            </select>
+                                                        
+                                        <label>Favourite:</label>
+                                            <select
+                                                    name="favourite"
+                                                    value={newExample.favourite}
+                                                    onChange={this.handleInputChange}
+                                                    >
+                                                         <option value="Yes">Yes</option>
+                                                         <option value="No">No</option>
+                                            </select>
+                                                        
+                                        <label>Rating:</label>
+                                            <select
+                                                name="rating"
+                                                value={newExample.rating}
+                                                onChange={this.handleInputChange}
+                                            >
+                                                {[1,2,3,4,5].map((r) => (
+                                                <option key={r} value ={r}>
+                                                        {r}
+                                                </option>
+                                                ))}
+                                            </select>
+                                        
+                                        <label>Upload Images:</label>
+                                        <input
+                                            type="file"
+                                            multiple
+                                            onChange={this.handleImageUpload}
+                                        />
+                                                
+                                        
+                                        <div className="image-preview">
+                                        {newExample.images.map((img, i) =>(
+                                                <img  key={i} src={img} alt="preview"/>
+                                                ))}
+                                        </div>
+                                        
+                                    <button onClick={this.handleAddExample}>Add</button>
+                                    <button className = "cancel-btn " onClick ={()=> this.setState({showAddModal: false})}>Cancel</button>   
+                                                
+                    </div>
+                </div>
+                
+                )}
+      </div>
+    )
+  }
+}
+
+         </script>
+    </head>
+    <body>
+         <h1>Un's Sustainability Manager</h1>
+        <div id="container">
+             <script type="text/babel">
+        ReactDOM.render(<SustainTable/>, document.getElementById("container"))
+    </script>
+        </div>
+    </body>
+</html>
